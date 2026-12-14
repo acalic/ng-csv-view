@@ -4,6 +4,7 @@ import { Router, Params } from '@angular/router';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 
 @Component({
+  standalone: false,
   selector: 'page-login',
   templateUrl: 'login.component.html',
   styleUrls: ['login.component.scss'],

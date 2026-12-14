@@ -1,10 +1,13 @@
-import { TestBed, async } from '@angular/core/testing';
+import { componentTest } from '@app/testing/component-test';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 import { AppComponent } from './app.component';
 
 describe('AppComponent', () => {
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
+    const setup = componentTest();
     TestBed.configureTestingModule({
-      declarations: [
+      ...setup,
+      declarations: [...setup.declarations, 
         AppComponent
       ],
     }).compileComponents();
@@ -22,10 +25,10 @@ describe('AppComponent', () => {
     expect(app.title).toEqual('csv-view');
   });
 
-  it('should render title', () => {
+  it('should render the routing outlet', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
     const compiled = fixture.nativeElement;
-    expect(compiled.querySelector('.content span').textContent).toContain('csv-view app is running!');
+    expect(compiled.querySelector('router-outlet')).toBeTruthy();
   });
 });

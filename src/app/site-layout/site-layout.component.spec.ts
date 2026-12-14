@@ -1,4 +1,5 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { componentTest } from '@app/testing/component-test';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SiteLayoutComponent } from './site-layout.component';
 
@@ -6,9 +7,11 @@ describe('SiteLayoutComponent', () => {
   let component: SiteLayoutComponent;
   let fixture: ComponentFixture<SiteLayoutComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
+    const setup = componentTest();
     TestBed.configureTestingModule({
-      declarations: [ SiteLayoutComponent ]
+      ...setup,
+      declarations: [...setup.declarations,  SiteLayoutComponent ]
     })
     .compileComponents();
   }));

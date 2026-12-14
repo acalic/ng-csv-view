@@ -3,9 +3,8 @@ import { FileUpload } from './fileupload.model';
 
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-import 'rxjs/add/operator/map'
 
-import { AngularFireStorage, AngularFireStorageReference, AngularFireUploadTask } from '@angular/fire/storage';
+import { AngularFireStorage, AngularFireStorageReference, AngularFireUploadTask } from '@angular/fire/compat/storage';
 
 @Injectable({
   providedIn: 'root'
@@ -31,15 +30,11 @@ export class UploadService {
   }
 
   getFileUploads(): Observable<any> {
-    return this.storageRef.listAll().map(res => {
-      return res.items;
-    })
+    return this.storageRef.listAll().pipe(map(res => res.items))
   }
 
   getFileUploadsNumber(): Observable<any> {
-    return this.storageRef.listAll().map(res => {
-      return res.items.length;
-    })
+    return this.storageRef.listAll().pipe(map(res => res.items.length))
   }
 
   getUploadProgress(): Observable<number> {

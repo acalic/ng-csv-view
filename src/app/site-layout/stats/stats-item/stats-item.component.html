@@ -58,14 +58,14 @@
                 [options]="barChartOptions"
                 [plugins]="barChartPlugins"
                 [legend]="barChartLegend"
-                [chartType]="barChartType">
+                [type]="barChartType">
           </canvas>
         </div>
         <div class="col-12 col-md-6">
             <canvas baseChart
-                [data]="pieChartData"
+                [datasets]="[{ data: pieChartData }]"
                 [labels]="pieChartLabels"
-                [chartType]="pieChartType"
+                [type]="pieChartType"
                 [options]="pieChartOptions"
                 [plugins]="pieChartPlugins"
                 [legend]="pieChartLegend">

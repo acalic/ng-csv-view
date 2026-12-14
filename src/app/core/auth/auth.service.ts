@@ -1,7 +1,7 @@
 import { Injectable } from "@angular/core";
-import 'rxjs/add/operator/toPromise';
-import { AngularFireAuth } from '@angular/fire/auth';
-import * as firebase from 'firebase';
+import { AngularFireAuth } from '@angular/fire/compat/auth';
+import firebase from 'firebase/compat/app';
+import 'firebase/compat/auth';
 
 @Injectable()
 export class AuthService {

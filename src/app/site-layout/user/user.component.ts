@@ -8,6 +8,7 @@ import { AuthService } from '@app/core/auth/auth.service';
 import { FirebaseUserModel } from '@app/core/user/user.model';
 
 @Component({
+  standalone: false,
   selector: 'page-user',
   templateUrl: 'user.component.html',
   styleUrls: ['user.component.scss']

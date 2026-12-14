@@ -17,6 +17,7 @@ export interface SortEvent {
 }
 
 @Directive({
+  standalone: false,
   selector: 'th[sortable]',
   host: {
     '[class.asc]': 'direction === "asc"',
@@ -38,6 +39,7 @@ export class TableSortableHeaderComponent {
 }
 
 @Component({
+  standalone: false,
   selector: 'app-table',
   templateUrl: './table.component.html',
   styleUrls: ['./table.component.scss'],
