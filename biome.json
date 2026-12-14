@@ -1,0 +1,25 @@
+{
+  "overrides": [
+    {
+      "includes": [
+        "**/*.spec.ts"
+      ],
+      "javascript": {
+        "globals": [
+          "describe",
+          "it",
+          "expect",
+          "beforeEach",
+          "afterEach",
+          "jasmine",
+          "spyOn"
+        ]
+      }
+    }
+  ],
+  "html": {
+    "parser": {
+      "interpolation": true
+    }
+  }
+}

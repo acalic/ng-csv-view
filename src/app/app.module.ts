@@ -8,16 +8,16 @@ import { NgModule } from '@angular/core';
 
 import { rootRouterConfig } from './app.routes';
 
-import { ChartsModule } from 'ng2-charts';
+import { BaseChartDirective, provideCharts, withDefaultRegisterables } from 'ng2-charts';
 
 /* NG Bootstrap */
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap'; 
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 
 /* Firebase */
-import { AngularFireModule } from '@angular/fire';
-import { AngularFirestoreModule } from '@angular/fire/firestore';
-import { AngularFireAuthModule } from '@angular/fire/auth';
+import { AngularFireModule } from '@angular/fire/compat';
+import { AngularFireStorageModule } from '@angular/fire/compat/storage';
+import { AngularFireAuthModule } from '@angular/fire/compat/auth';
 
 import { environment } from '@env/environment';
 import { UserResolver } from '@app/site-layout/user/user.resolver';
@@ -68,15 +68,16 @@ import { HttpErrorInterceptor } from '@app/core/http-error.interceptor';
     ReactiveFormsModule,
     FormsModule,
     NgbModule,
-    ChartsModule,
+    BaseChartDirective,
     RouterModule.forRoot(rootRouterConfig, { useHash: false }),
 
     // Firebase modules
     AngularFireModule.initializeApp(environment.firebaseConfig),
-    AngularFirestoreModule, // imports firebase/firestore, only needed for database features
+    AngularFireStorageModule,
     AngularFireAuthModule, // imports firebase/auth, only needed for auth features
   ],
   providers: [
+    provideCharts(withDefaultRegisterables()),
     AuthService,
     UserService,
     UserResolver,

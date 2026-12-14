@@ -1,60 +1,33 @@
-import { Injectable } from "@angular/core";
-import 'rxjs/add/operator/toPromise';
-import { AngularFireAuth } from '@angular/fire/auth';
-import * as firebase from 'firebase';
+import { Injectable } from '@angular/core';
+import { AngularFireAuth } from '@angular/fire/compat/auth';
+import firebase from 'firebase/compat/app';
+import 'firebase/compat/auth';
+
+interface Credentials {
+  email: string;
+  password: string;
+}
 
 @Injectable()
 export class AuthService {
+  constructor(private afAuth: AngularFireAuth) {}
 
-  constructor(
-   public afAuth: AngularFireAuth
- ){}
-
-  doGoogleLogin(){
-    return new Promise<any>((resolve, reject) => {
-      let provider = new firebase.auth.GoogleAuthProvider();
-      provider.addScope('profile');
-      provider.addScope('email');
-      this.afAuth
-      .signInWithPopup(provider)
-      .then(res => {
-        resolve(res);
-      }, err => {
-        console.log(err);
-        reject(err);
-      })
-    })
+  doGoogleLogin() {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    provider.addScope('profile');
+    provider.addScope('email');
+    return this.afAuth.signInWithPopup(provider);
   }
 
-  doRegister(value){
-    return new Promise<any>((resolve, reject) => {
-      firebase.auth().createUserWithEmailAndPassword(value.email, value.password)
-      .then(res => {
-        resolve(res);
-      }, err => reject(err))
-    })
+  doRegister({ email, password }: Credentials) {
+    return this.afAuth.createUserWithEmailAndPassword(email, password);
   }
 
-  doLogin(value){
-    return new Promise<any>((resolve, reject) => {
-      firebase.auth().signInWithEmailAndPassword(value.email, value.password)
-      .then(res => {
-        resolve(res);
-      }, err => reject(err))
-    })
+  doLogin({ email, password }: Credentials) {
+    return this.afAuth.signInWithEmailAndPassword(email, password);
   }
 
-  doLogout(){
-    return new Promise((resolve, reject) => {
-      if(firebase.auth().currentUser){
-        this.afAuth.signOut();
-        resolve();
-      }
-      else{
-        reject();
-      }
-    });
+  doLogout() {
+    return this.afAuth.signOut();
   }
-
-
 }

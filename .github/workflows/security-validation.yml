@@ -1,0 +1,56 @@
+name: Security validation
+on:
+  pull_request:
+  push:
+    branches: [master]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+        id: install
+      - run: npm run lint
+      - run: npm run build
+        if: always() && steps.install.outcome == 'success'
+      - run: npm test
+        if: always() && steps.install.outcome == 'success'
+      - run: npm audit --audit-level=high
+        if: always() && !cancelled()
+      - name: Check production login rendering
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory dist &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:4173/ -o /dev/null
+          chromedriver --port=9515 --allowed-ips=127.0.0.1 &
+          driver=$!
+          trap 'kill "$server" "$driver"' EXIT
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:9515/status -o /dev/null
+          python3 - <<'PY'
+          import json, time, urllib.request
+          def post(path, body):
+              req = urllib.request.Request('http://127.0.0.1:9515/session'+path,
+                  json.dumps(body).encode(), {'Content-Type':'application/json'})
+              with urllib.request.urlopen(req, timeout=40) as response:
+                  return json.load(response)['value']
+          session = post('', {'capabilities':{'alwaysMatch':{'goog:chromeOptions':{'args':['--headless','--disable-gpu']}}}})
+          base = '/' + session['sessionId']
+          post(base+'/url', {'url':'http://127.0.0.1:4173/'})
+          for attempt in range(60):
+              if post(base+'/execute/sync', {'script':"""return document.body.innerText.includes('Sign into your account') &&
+                  ['email','password'].every(type => document.querySelector('input[type='+type+']')?.offsetWidth > 0)""", 'args':[]}):
+                  break
+              time.sleep(0.5)
+          else:
+              raise RuntimeError('Login form did not render within 30 seconds')
+          PY

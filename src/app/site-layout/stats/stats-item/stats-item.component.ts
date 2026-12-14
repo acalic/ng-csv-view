@@ -7,11 +7,12 @@ import { UploadService } from '@app/core/upload/upload.service';
 
 import { NgbActiveModal, NgbModal } from '@ng-bootstrap/ng-bootstrap';
 
-import { ChartType, ChartOptions, ChartDataSets } from 'chart.js';
-import * as pluginDataLabels from 'chartjs-plugin-datalabels';
-import { Label } from 'ng2-charts/public_api';
+import { ChartType, ChartOptions, ChartDataset } from 'chart.js';
+import pluginDataLabels from 'chartjs-plugin-datalabels';
+
 
 @Component({
+  standalone: false,
   selector: 'app-stats-item',
   templateUrl: './stats-item.component.html',
   styleUrls: ['./stats-item.component.scss']
@@ -34,36 +35,29 @@ export class StatsItemComponent implements OnInit {
 
   /* Bar chart */
   public barChartOptions: ChartOptions = {
-    title: {
-      text: '',
-      display: true
-    },
     responsive: true,
-    // We use these empty structures as placeholders for dynamic theming.
-    scales: { xAxes: [{}], yAxes: [{}] },
     plugins: {
+      title: { text: '', display: true },
       datalabels: {
         anchor: 'end',
         align: 'end',
       }
     }
   };
-  public barChartLabels: Label[] = [];
+  public barChartLabels: string[] = [];
   public barChartType: ChartType = 'bar';
   public barChartLegend = true;
   public barChartPlugins = [pluginDataLabels];
 
-  public barChartData: ChartDataSets[] = [
+  public barChartData: ChartDataset[] = [
     { data: [], label: '' }
   ];
 
   /* Pie chart */
   public pieChartOptions: ChartOptions = {
     responsive: true,
-    legend: {
-      position: 'top',
-    },
     plugins: {
+      legend: { position: 'top' },
       datalabels: {
         formatter: (value, ctx) => {
           const label = ctx.chart.data.labels[ctx.dataIndex];
@@ -72,7 +66,7 @@ export class StatsItemComponent implements OnInit {
       },
     }
   };
-  public pieChartLabels: Label[] = [];
+  public pieChartLabels: string[] = [];
   public pieChartData: number[] = [];
   public pieChartType: ChartType = 'pie';
   public pieChartLegend = true;
@@ -131,7 +125,7 @@ export class StatsItemComponent implements OnInit {
   }
 
   renderBarChart(title: string, label: string, x: any, y: any, ) {
-    this.barChartOptions.title.text = title;
+    this.barChartOptions.plugins.title.text = title;
     this.barChartLabels = x;
     this.barChartData[0].data = y;
     this.barChartData[0].label = label;

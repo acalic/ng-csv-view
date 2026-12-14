@@ -2,7 +2,7 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router, ActivatedRoute, NavigationEnd } from '@angular/router';
 
 import { Subscription } from 'rxjs';
-import 'rxjs/add/operator/filter';
+import { filter } from 'rxjs/operators';
 
 import { AuthService } from '@app/core/auth/auth.service';
 import { UploadService } from '@app/core/upload/upload.service';
@@ -11,6 +11,7 @@ import { FirebaseUserModel } from '@app/core/user/user.model';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
+  standalone: false,
   selector: 'app-site-layout',
   templateUrl: './site-layout.component.html',
   styleUrls: ['./site-layout.component.scss']
@@ -36,7 +37,7 @@ export class SiteLayoutComponent implements OnInit, OnDestroy {
     private _router: Router,
   ) {
     this.pageTitleSub = this._router.events
-    .filter(event => event instanceof NavigationEnd)
+    .pipe(filter(event => event instanceof NavigationEnd))
     .subscribe(
         () => {
           this.pageTitle = this._route.snapshot.firstChild.data['title'];
