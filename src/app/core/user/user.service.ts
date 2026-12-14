@@ -1,40 +1,19 @@
-import { Injectable } from "@angular/core";
-import { AngularFirestore } from '@angular/fire/compat/firestore';
+import { Injectable } from '@angular/core';
 import { AngularFireAuth } from '@angular/fire/compat/auth';
-import firebase from 'firebase/compat/app';
-import 'firebase/compat/auth';
+import { firstValueFrom } from 'rxjs';
 
 @Injectable()
+export class UserService {
+  constructor(private afAuth: AngularFireAuth) {}
 
-    export class UserService {
+  async getCurrentUser() {
+    const user = await firstValueFrom(this.afAuth.authState);
+    if (!user) throw new Error('No user logged in');
+    return user;
+  }
 
-    constructor(
-        public db: AngularFirestore,
-        public afAuth: AngularFireAuth
-    ){}
-
-    getCurrentUser(){
-        return new Promise<any>((resolve, reject) => {
-            var user = firebase.auth().onAuthStateChanged(function(user){
-                if (user) {
-                    resolve(user);
-                } else {
-                    reject('No user logged in');
-                }
-            })
-        })
-    }
-
-    updateCurrentUser(value){
-        return new Promise<any>((resolve, reject) => {
-            var user = firebase.auth().currentUser;
-
-            user.updateProfile({
-                displayName: value.name,
-                photoURL: user.photoURL
-            }).then(res => {
-                resolve(res);
-            }, err => reject(err))
-        })
-    }
+  async updateCurrentUser(value: { name: string }) {
+    const user = await this.getCurrentUser();
+    return user.updateProfile({ displayName: value.name, photoURL: user.photoURL });
+  }
 }

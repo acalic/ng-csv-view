@@ -7,7 +7,7 @@
     "start": "ng serve",
     "build": "ng build",
     "test": "ng test --watch=false --browsers=ChromeHeadless",
-    "lint": "biome lint --only=correctness/noUnreachable --only=correctness/noDuplicateClassMembers src/app"
+    "lint": "biome lint --only=correctness/noUnreachable --only=correctness/noUndeclaredVariables src/app"
   },
   "dependencies": {
     "@angular/animations": "^20.2.0",
@@ -45,5 +45,10 @@
     "karma-jasmine-html-reporter": "^2.1.0",
     "karma-coverage": "^2.2.1",
     "typescript": "~5.9.3"
+  },
+  "overrides": {
+    "@grpc/grpc-js": "^1.14.4",
+    "tar": "^8.0.2",
+    "css-what": "^8.1.0"
   }
 }

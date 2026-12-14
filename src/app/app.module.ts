@@ -16,7 +16,7 @@ import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 
 /* Firebase */
 import { AngularFireModule } from '@angular/fire/compat';
-import { AngularFirestoreModule } from '@angular/fire/compat/firestore';
+import { AngularFireStorageModule } from '@angular/fire/compat/storage';
 import { AngularFireAuthModule } from '@angular/fire/compat/auth';
 
 import { environment } from '@env/environment';
@@ -73,7 +73,7 @@ import { HttpErrorInterceptor } from '@app/core/http-error.interceptor';
 
     // Firebase modules
     AngularFireModule.initializeApp(environment.firebaseConfig),
-    AngularFirestoreModule, // imports firebase/firestore, only needed for database features
+    AngularFireStorageModule,
     AngularFireAuthModule, // imports firebase/auth, only needed for auth features
   ],
   providers: [

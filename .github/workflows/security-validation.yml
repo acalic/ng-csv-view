@@ -26,7 +26,7 @@ jobs:
           const p=require('./package-lock.json')
           if(Object.values(p.packages).some(x=>x.resolved&&!x.resolved.startsWith('https://registry.npmjs.org/'))) throw Error('Unexpected registry')
           const s=JSON.stringify(p)
-          for(let i=0;i<s.length;i+=3200)console.log('LOCKDATA '+s.slice(i,i+3200))
+          for(let i=0;i<s.length;i+=3200)console.log('LOCKDATA '+JSON.stringify(s.slice(i,i+3200)))
           NODE
           cp package-lock.json "$GITHUB_WORKSPACE/"
           npm audit --json > audit.json || true
