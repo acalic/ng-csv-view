@@ -16,5 +16,10 @@
         ]
       }
     }
-  ]
+  ],
+  "html": {
+    "parser": {
+      "interpolation": true
+    }
+  }
 }
