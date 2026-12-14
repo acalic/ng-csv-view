@@ -2,7 +2,7 @@ name: Security validation
 on:
   pull_request:
   push:
-    branches: ['security/**']
+    branches: [master]
 permissions:
   contents: read
 jobs:
@@ -17,21 +17,7 @@ jobs:
         with:
           node-version: '22'
           package-manager-cache: false
-      - run: |
-          mkdir -p /tmp/dependencies
-          cp package.json /tmp/dependencies/
-          cd /tmp/dependencies
-          npm install --fetch-retries=1 --fetch-timeout=20000 --ignore-scripts --package-lock-only --no-audit
-          node <<'NODE'
-          const p=require('./package-lock.json')
-          if(Object.values(p.packages).some(x=>x.resolved&&!x.resolved.startsWith('https://registry.npmjs.org/'))) throw Error('Unexpected registry')
-          const s=JSON.stringify(p)
-          for(let i=0;i<s.length;i+=3200)console.log('LOCKDATA '+JSON.stringify(s.slice(i,i+3200)))
-          NODE
-          cp package-lock.json "$GITHUB_WORKSPACE/"
-          npm audit --json > audit.json || true
-          node -e "for (const [k,v] of Object.entries(require('./audit.json').vulnerabilities)) console.log('AUDIT', k,v.severity,v.range)"
-      - run: npm ci --ignore-scripts --fetch-retries=1
+      - run: npm ci --ignore-scripts
         id: install
       - run: npm run lint
       - run: npm run build
@@ -40,3 +26,11 @@ jobs:
         if: always() && steps.install.outcome == 'success'
       - run: npm audit --audit-level=high
         if: always() && !cancelled()
+      - name: Check production login rendering
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory dist &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:4173/ -o /dev/null
+          google-chrome --headless --disable-gpu --virtual-time-budget=10000 --dump-dom http://127.0.0.1:4173/ > "$RUNNER_TEMP/login.html"
+          grep -Fq 'Sign into your account' "$RUNNER_TEMP/login.html"
