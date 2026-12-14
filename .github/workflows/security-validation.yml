@@ -32,5 +32,25 @@ jobs:
           server=$!
           trap 'kill "$server"' EXIT
           curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:4173/ -o /dev/null
-          google-chrome --headless --disable-gpu --virtual-time-budget=10000 --dump-dom http://127.0.0.1:4173/ > "$RUNNER_TEMP/login.html"
-          grep -Fq 'Sign into your account' "$RUNNER_TEMP/login.html"
+          chromedriver --port=9515 --allowed-ips=127.0.0.1 &
+          driver=$!
+          trap 'kill "$server" "$driver"' EXIT
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:9515/status -o /dev/null
+          python3 - <<'PY'
+          import json, time, urllib.request
+          def post(path, body):
+              req = urllib.request.Request('http://127.0.0.1:9515/session'+path,
+                  json.dumps(body).encode(), {'Content-Type':'application/json'})
+              with urllib.request.urlopen(req, timeout=40) as response:
+                  return json.load(response)['value']
+          session = post('', {'capabilities':{'alwaysMatch':{'goog:chromeOptions':{'args':['--headless','--disable-gpu']}}}})
+          base = '/' + session['sessionId']
+          post(base+'/url', {'url':'http://127.0.0.1:4173/'})
+          for attempt in range(60):
+              if post(base+'/execute/sync', {'script':"""return document.body.innerText.includes('Sign into your account') &&
+                  ['email','password'].every(type => document.querySelector('input[type='+type+']')?.offsetWidth > 0)""", 'args':[]}):
+                  break
+              time.sleep(0.5)
+          else:
+              raise RuntimeError('Login form did not render within 30 seconds')
+          PY
